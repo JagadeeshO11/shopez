@@ -1,70 +1,53 @@
-# Getting Started with Create React App
+# ShopEZ
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+ShopEZ is a full-stack e-commerce application with a React storefront and an Express/MongoDB API.
 
-## Available Scripts
+## Repositories
 
-In the project directory, you can run:
+- Frontend: https://github.com/JagadeeshO11/shopez
+- Backend: https://github.com/JagadeeshO11/shopezbe
 
-### `npm start`
+## Frontend
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+The storefront includes product discovery, category browsing, product details, customer authentication, cart, profile, wishlist and sharing. The admin area includes product, user, order and wishlist management.
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+### Run locally
 
-### `npm test`
+```bash
+npm install
+npm start
+```
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+The development server runs at http://localhost:3000.
 
-### `npm run build`
+Set the API endpoint in `src/config.js` when using a local backend.
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+## Backend
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+The API uses Express, MongoDB/Mongoose, JWT access tokens and rotating refresh-token sessions.
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+### Run locally
 
-### `npm run eject`
+```bash
+npm install
+cp .env.example .env
+npm run dev
+```
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+Configure `MONGODB_URI`, `JWT_SECRET` and `CLIENT_URL` in `.env`.
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+### API overview
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+- `/api/health` service and database health
+- `/api/v1/auth` registration, login, refresh, logout and sessions
+- `/api/v1/products` product discovery and administration
+- `/api/v1/cart` customer cart
+- `/api/v1/orders` checkout and order management
+- `/api/v1/users` profile and administration
+- `/api/v1/wishlist` saved products
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+## Renewal notes
 
-## Learn More
+The premium storefront refresh retains the existing React routes and customer/admin workflows. Product search now searches product names, descriptions and brands rather than only matching category names. The API supports safe search, filters, sorting and optional pagination on product listings.
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+Never commit real environment files, database credentials or signing secrets.
