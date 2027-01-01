@@ -1,5 +1,6 @@
 import { Route, Routes, Navigate } from 'react-router-dom';
 import './App.css';
+import './styles/Premium.css';
 import Navbar from './components/Navbar';
 import Home from './pages/Home';
 import Authentication from './pages/Authentication';
@@ -23,7 +24,7 @@ function AppContent() {
   const isCustomer = userType === 'customer';
 
   return (
-    <div className="App">
+    <div className="App shopez-premium">
       {isAdmin ? <AdminNavbar /> : <Navbar />}
       <Routes>
         <Route path="/auth" element={<Authentication />} />

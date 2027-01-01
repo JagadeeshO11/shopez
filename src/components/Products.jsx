@@ -1,12 +1,14 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import '../styles/Products.css';
 import axios from 'axios';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { IoShareSocialOutline, IoHeartOutline, IoHeart, IoFilterOutline, IoClose } from 'react-icons/io5';
 import { API_BASE } from '../config';
 
 const Products = (props) => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const searchTerm = (searchParams.get('search') || '').trim();
   const [categories, setCategories] = useState([]);
   const [products, setProducts] = useState([]);
   const [visibleProducts, setVisibleProducts] = useState([]);
@@ -31,11 +33,14 @@ const Products = (props) => {
 
   const fetchData = useCallback(async () => {
     try {
-      const [productsResponse, categoriesResponse] = await Promise.all([axios.get(`${API_BASE}/api/v1/products`), axios.get(`${API_BASE}/api/v1/products/categories`)]);
+      const [productsResponse, categoriesResponse] = await Promise.all([
+        axios.get(`${API_BASE}/api/v1/products`, { params: searchTerm ? { search: searchTerm } : {} }),
+        axios.get(`${API_BASE}/api/v1/products/categories`)
+      ]);
       setProducts((productsResponse.data.products || []).map(normalizeProduct));
       setCategories(categoriesResponse.data.categories || []);
     } catch (error) { console.error('Failed to fetch products:', error); }
-  }, [normalizeProduct]);
+  }, [normalizeProduct, searchTerm]);
 
   useEffect(() => { fetchData(); fetchWishlist(); }, [fetchData, fetchWishlist]);
   useEffect(() => {
@@ -82,7 +87,10 @@ const Products = (props) => {
         <div className="filter-gender"><h6>Gender</h6><div className="filter-gender-body sub-filter-body">{['Men','Women','Unisex'].map(gender=><div className="form-check" key={gender}><input className="form-check-input" type="checkbox" value={gender} id={`filter-gender-${gender}`} checked={genderFilter.includes(gender)} onChange={handleGenderCheckBox}/><label className="form-check-label" htmlFor={`filter-gender-${gender}`}>{gender}</label></div>)}</div></div>
       </div><div className="filter-actions"><button type="button" className="filter-clear-btn" onClick={clearFilters}>Clear all</button><button type="button" className="filter-apply-btn" onClick={()=>setFilterOpen(false)}>Show {visibleProducts.length} products</button></div>
     </div>
-    <div className="products-body"><div className="products-title-row"><h3>{props.category==='all'?'All Products':props.category}</h3><span>{visibleProducts.length} items</span></div><div className="products">{visibleProducts.map(product=><div className="product-item" key={product._id}><div className="product" onClick={()=>navigate(`/product/${product._id}`)}><img src={product.mainImg} alt={product.title}/><div className="product-data"><h6>{product.title}</h6><p>{(product.description||'').slice(0,30)}....</p><h5>₹ {product.price} {product.originalPrice>product.price?<><s>{product.originalPrice}</s> <p>({product.discount}% off)</p></>:null}</h5></div><button className="product-share-btn" onClick={e=>handleShare(e,product)}><IoShareSocialOutline/></button><button className={`product-wishlist-btn ${wishlist.some(item=>item._id===product._id)?'in-wishlist':''}`} onClick={e=>handleWishlist(e,product)}>{wishlist.some(item=>item._id===product._id)?<IoHeart/>:<IoHeartOutline/>}</button></div></div>)}</div></div>
+    <div className="products-body">
+      <div className="products-title-row"><div><h3>{searchTerm ? `Results for “${searchTerm}”` : props.category==='all'?'All Products':props.category}</h3><span>{visibleProducts.length} curated finds</span></div></div>
+      {visibleProducts.length ? <div className="products">{visibleProducts.map(product=><div className="product-item" key={product._id}><div className="product" onClick={()=>navigate(`/product/${product._id}`)}><img src={product.mainImg} alt={product.title} loading="lazy"/><div className="product-data"><h6>{product.title}</h6><p>{(product.description||'').slice(0,48)}{(product.description||'').length>48?'…':''}</p><h5>₹ {product.price} {product.originalPrice>product.price?<><s>{product.originalPrice}</s> <p>({product.discount}% off)</p></>:null}</h5></div><button className="product-share-btn" aria-label={`Share ${product.title}`} onClick={e=>handleShare(e,product)}><IoShareSocialOutline/></button><button aria-label={wishlist.some(item=>item._id===product._id)?'Remove from wishlist':'Add to wishlist'} className={`product-wishlist-btn ${wishlist.some(item=>item._id===product._id)?'in-wishlist':''}`} onClick={e=>handleWishlist(e,product)}>{wishlist.some(item=>item._id===product._id)?<IoHeart/>:<IoHeartOutline/>}</button></div></div>)}</div> : <div className="shopez-empty"><span>⌕</span><h3>No products found</h3><p>Try another search or clear your filters to discover more.</p><button type="button" onClick={()=>navigate('/')}>Explore all products</button></div>}
+    </div>
   </div>;
 };
 export default Products;
